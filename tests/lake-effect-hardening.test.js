@@ -105,3 +105,10 @@ test("explicit calm forecast is valid evidence, never directional alignment",()=
   assert.equal(evaluate(rows).data_ok,false);assert.equal(evaluate(rows).first_12h.wind_unknown_hours,12);
  }
 });
+
+
+test("strict bearing and decimal zero preserve the current wind evidence contract",()=>{
+ for(const dir of [" ",false,true,[],{},"0x10","-1","361"]){const rows=M.hourRows([{...hour(0,dir),windSpeed:"5 mph"}],region.windSector,NOW);assert.equal(rows[0].wind_degrees,null);assert.equal(rows[0].wind_aligned,null);}
+ for(const speed of ["0.0 mph"," 0.00 MPH ","0 mph"]){const rows=M.hourRows([{...hour(0,"NW"),windSpeed:speed}],region.windSector,NOW);assert.equal(rows[0].wind_calm,true);assert.equal(rows[0].wind_degrees,null);assert.equal(rows[0].wind_aligned,false);}
+ for(const dir of [0,"0","N"]){const rows=M.hourRows([{...hour(0,dir),windSpeed:"5 mph"}],region.windSector,NOW);assert.equal(rows[0].wind_degrees,0);}
+});
